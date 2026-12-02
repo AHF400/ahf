@@ -43,10 +43,17 @@ var q = new URLSearchParams(location.hash.slice(1)), t = (q.get('t') || '').repl
 var CHIAVE = 'ahf_inv_t';
 function ricorda(v) { try { if (v) localStorage.setItem(CHIAVE, v); else localStorage.removeItem(CHIAVE); } catch (e) { } }
 function ricordata() { try { return (localStorage.getItem(CHIAVE) || '').replace(/[^\w-]/g, ''); } catch (e) { return ''; } }
+var CODA = 'ahf_inv_coda';
+function copie() { try { return JSON.parse(localStorage.getItem(CODA) || '{}') || {}; } catch (e) { return {}; } }
+function salvaCopie(o) { try { localStorage.setItem(CODA, JSON.stringify(o)); } catch (e) { } }
 window.addEventListener('message', function (ev) {
   var h; try { h = new URL(ev.origin).hostname; } catch (e) { return; }
   if (!/(^|\.)googleusercontent\.com$/.test(h)) return;
   var d = ev.data || {};
+  // copia delle operazioni non ancora registrate dal server (l'app nel riquadro può perderle)
+  if (d.tipo === 'ahf-coda?') { var l = copie(); ev.source.postMessage({ tipo: 'ahf-coda', ops: Object.keys(l).map(function (k) { return l[k]; }) }, ev.origin); }
+  if (d.tipo === 'ahf-coda-metti' && d.op && d.op.p && d.op.p.cid) { var c = copie(); c[d.op.p.cid] = d.op; salvaCopie(c); }
+  if (d.tipo === 'ahf-coda-via' && d.cid) { var v = copie(); delete v[d.cid]; salvaCopie(v); }
   if (d.tipo === 'ahf-token' && /^[\w-]{20,80}$/.test(d.t)) { ricorda(d.t); history.replaceState(null, '', '#t=' + d.t + '&go=1'); }
   if (d.tipo === 'ahf-token-via') { ricorda(''); history.replaceState(null, '', '#go=1'); }
 });
