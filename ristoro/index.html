@@ -44,12 +44,24 @@ var daIcona = navigator.standalone === true || matchMedia('(display-mode: standa
 if (location.hash === '#go=1' || daIcona) {
   m.innerHTML = '<p>Apro il menù…</p>';
   document.documentElement.className = 'app';
+// segno fisso di questo telefono (03/12/2026): l'app nel riquadro lo manda col login, così il server lo riconosce
+// e lo fa entrare anche durante un blocco dei tentativi. Sta qui perché nel riquadro Safari cancella i dati dell'app.
+function devTelefono() {
+  var d = '';
+  try { d = localStorage.getItem('ske_dev') || ''; } catch (e) {}
+  if (!/^[0-9a-f]{32}$/.test(d)) {
+    var a = new Uint8Array(16); crypto.getRandomValues(a);
+    d = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    try { localStorage.setItem('ske_dev', d); } catch (e) {}
+  }
+  return d;
+}
   window.addEventListener('message', function (ev) {      // l'app (nel riquadro) chiede / consegna la password: resta solo qui, su questo dispositivo
     var h = ''; try { h = new URL(ev.origin).hostname; } catch (e) {}
     var d = ev.data;
     if (!/(^|\.)googleusercontent\.com$/.test(h) || !d || typeof d.k !== 'string' || !/^ske_pw_[a-z]*$/.test(d.k)) return;
     try {
-      if (d.tipo === 'ske-pw?') ev.source.postMessage({ tipo: 'ske-pw', k: d.k, pw: localStorage.getItem(d.k) || '' }, ev.origin);
+      if (d.tipo === 'ske-pw?') ev.source.postMessage({ tipo: 'ske-pw', k: d.k, pw: localStorage.getItem(d.k) || '', dev: devTelefono() }, ev.origin);   // dev: segno fisso del telefono (03/12/2026)
       else if (d.tipo === 'ske-pw-salva' && d.pw) localStorage.setItem(d.k, String(d.pw));
       else if (d.tipo === 'ske-pw-cancella') localStorage.removeItem(d.k);
     } catch (e) {}
