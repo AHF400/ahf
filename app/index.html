@@ -84,10 +84,19 @@ function devTelefono() {
   }
   return d;
 }
+// risponde solo a chi sta DENTRO il nostro riquadro (le app Google ne mettono uno nell'altro) e solo se
+// questa pagina non è a sua volta chiusa dentro un altro sito: «viene da Google» non basta (07/12/2026)
+function dalRiquadro(w) {
+  if (window !== window.top) return false;
+  var r = document.querySelector('#quadro iframe'), mio = r && r.contentWindow;
+  for (var i = 0; mio && w && i < 10; i++) { if (w === mio) return true; if (w === w.parent) break; w = w.parent; }
+  return false;
+}
 window.addEventListener('message', function (ev) {      // l'app (nel riquadro) chiede / consegna la password: resta solo qui, su questo dispositivo
   var h = ''; try { h = new URL(ev.origin).hostname; } catch (e) {}
   var d = ev.data;
   if (!/(^|\.)googleusercontent\.com$/.test(h) || !d || typeof d.k !== 'string' || !/^ske_pw_[a-z]*$/.test(d.k)) return;
+  if (!dalRiquadro(ev.source)) return;
   try {
     if (d.tipo === 'ske-pw?') ev.source.postMessage({ tipo: 'ske-pw', k: d.k, pw: localStorage.getItem(d.k) || '', dev: devTelefono() }, ev.origin);   // dev: segno fisso del telefono (03/12/2026)
     else if (d.tipo === 'ske-pw-salva' && d.pw) localStorage.setItem(d.k, String(d.pw));
