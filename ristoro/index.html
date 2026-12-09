@@ -15,10 +15,19 @@
  body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#fbf3ea;color:#b4530f;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
  .c{max-width:420px;text-align:center}
  img{width:120px;height:120px;border-radius:26px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
- h1{font-size:24px;margin:16px 0 6px}
+ h1{font-size:24px;margin:16px 0 6px;color:#9a4609}
  p{font-size:16px;line-height:1.45;color:#6b4423}
  .p{background:#fff;border-radius:16px;padding:14px 16px;text-align:left;margin:16px 0}
  a.b{display:inline-block;background:#b4530f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;margin-top:6px}
+ /* 09/12/2026: con il telefono in scuro anche la pagina di passaggio è scura (colori dello sfondo dell'app) */
+ @media (prefers-color-scheme:dark){
+  body{background:#17120e;color:#f29a2c}
+  h1{color:#f29a2c}
+  p{color:#e7d3bd}
+  .p{background:#261c14}
+  a.b{background:#f08a24;color:#17120e}
+  img{box-shadow:0 6px 20px rgba(0,0,0,.6)}
+ }
  /* Vista da app, come la pagina di AHF Inventario: l'app sta in un riquadro, così iPhone non vede cambi di sito e non mostra il browser interno.
     iOS 26 sfuma la zona dell'ora e circa 35 punti sotto: lì sta solo la banda; 22 px + i 16 di margine della testata = logo appena sotto.
     A certi avvii iOS lascia una striscia vuota sotto la pagina: prende lo sfondo, uguale a quello dell'app. */
