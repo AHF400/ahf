@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AHF SKE</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AHF SKE">
+<meta name="theme-color" content="#4a6da7">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" type="image/png" href="icona-512.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f5f5f5}
+@media(prefers-color-scheme:dark){html,body{background:#111}}
+#banda{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 22px);background:#4a6da7}
+#quadro{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 22px);bottom:0}
+#quadro iframe{width:100%;height:100%;border:0;display:block}
+</style></head><body>
+<div id="banda"></div><div id="quadro"></div>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbzGSiYI5Ft25A5XUfVIsTgxwtbNfJnUlCJG5hUVvY71EVNOngha-lFgdpwgM10sv6JWaw/exec';
+var f=document.createElement('iframe');
+var q=new URLSearchParams(location.search);
+f.src=EXEC+'?f=1'+(q.get('s')?'&s='+encodeURIComponent(q.get('s')):'')+(q.get('admin')==='1'?'&admin=1':'');
+f.allow='clipboard-write *; camera *';
+// risponde solo all'app che sta nel nostro riquadro: la memoria (accesso ricordato) resta su questo telefono
+function dalRiquadro(w){if(window!==window.top)return false;var m=f.contentWindow;for(var i=0;m&&w&&i<10;i++){if(w===m)return true;if(w===w.parent)break;w=w.parent}return false}
+addEventListener('message',function(ev){
+  var h='';try{h=new URL(ev.origin).hostname}catch(e){}
+  if(!/(^|\.)googleusercontent\.com$/.test(h)||!ev.data||!dalRiquadro(ev.source))return;
+  var chiave=q.get('admin')==='1'?'ahfske_admin':'ahfske';
+  try{
+    if(ev.data.tipo==='ske-hub?')ev.source.postMessage({tipo:'ske-hub-dati',dati:JSON.parse(localStorage.getItem(chiave)||'{}')},ev.origin);
+    else if(ev.data.tipo==='ske-hub-salva')localStorage.setItem(chiave,JSON.stringify(ev.data.dati||{}));
+  }catch(e){}
+});
+document.getElementById('quadro').appendChild(f);
+</script></body></html>
