@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>AHF Lavanderia</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AHF Lavanderia">
+<meta name="theme-color" content="#0f6f7c">
+<meta name="robots" content="noindex">
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;background:#f1f6f7}
+ @media (prefers-color-scheme:dark){html,body{background:#101a1c}}
+ #banda{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 22px);background:#0f6f7c}
+ #quadro{position:fixed;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 22px)}
+ #quadro iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<div id="banda"></div>
+<div id="quadro"></div>
+<script>
+// Pagina di passaggio dell'app «AHF Lavanderia Guest» (30/12/2026): l'app sta in un riquadro e i dati del telefono
+// (codice del telefono, nome e cognome) restano qui, perché iPhone cancella quelli salvati dentro il riquadro.
+var EXEC = 'https://script.google.com/macros/s/AKfycbyo2rqpiyHyzJrW4LWRtkWEen1dAyEp2iTvV80UipjKwwWBPMRtEJDpRDBbqdt76dYt/exec';
+
+var f = document.createElement('iframe');
+f.title = 'AHF Lavanderia';
+
+// risponde solo a chi sta DENTRO il nostro riquadro (le app Google ne mettono uno nell'altro) e solo se
+// questa pagina non è a sua volta chiusa dentro un altro sito
+function dalRiquadro(w) {
+  if (window !== window.top) return false;
+  var mio = f.contentWindow;
+  for (var i = 0; mio && w && i < 10; i++) { if (w === mio) return true; if (w === w.parent) break; w = w.parent; }
+  return false;
+}
+window.addEventListener('message', function (ev) {
+  var h = ''; try { h = new URL(ev.origin).hostname; } catch (e) {}
+  var d = ev.data;
+  if (!/(^|\.)googleusercontent\.com$/.test(h) || !d || !dalRiquadro(ev.source)) return;
+  try {
+    if (d.tipo === 'lav?') ev.source.postMessage({ tipo: 'lav-dati', dati: JSON.parse(localStorage.getItem('lav_dati') || 'null') }, ev.origin);
+    else if (d.tipo === 'lav-salva' && d.dati && d.dati.dev) localStorage.setItem('lav_dati', JSON.stringify(d.dati));
+  } catch (e) {}
+});
+
+f.src = EXEC + '?f=1';
+document.getElementById('quadro').appendChild(f);
+</script>
+</body>
+</html>
