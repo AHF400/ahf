@@ -47,7 +47,8 @@
 // id = nome nell'indirizzo; banda e sfondo = colori della testata e della pagina dell'app. L'app deve accettare ?f=1 (riquadro).
 var APP = [
  { id: 'inventario', banda: 'linear-gradient(90deg,#145c4a,#1f7a63 85%,#27876e)', sfondo: '#f2f7f5', nome: 'AHF Inventario', cosa: 'Prodotti, conte e lista della spesa', icona: '../icona-180.png', url: 'https://script.google.com/macros/s/AKfycbwwbmUmLlI1DKvw42KLxt2nnHn8AowJxWOnNRG1vMEUgWmrqX62OvrhhRosBlt3-aI2AQ/exec' },
- { id: 'ristoro', banda: 'linear-gradient(90deg,#e4572e,#f08a24 75%,#f29a2c)', sfondo: '#fff8ef', nome: 'AHF Ristoro', cosa: 'Menù della settimana e cucina', icona: '../ristoro/icona-180.png', url: 'https://script.google.com/macros/s/AKfycbw1zjndmbMlCBGNSxd9xpqWls3g2b-7s4CombMRhmkHgWTnaMgFcjg7Fi745VEUNUTQuw/exec' }
+ { id: 'ristoro', banda: 'linear-gradient(90deg,#e4572e,#f08a24 75%,#f29a2c)', sfondo: '#fff8ef', nome: 'AHF Ristoro', cosa: 'Menù della settimana e cucina', icona: '../ristoro/icona-180.png', url: 'https://script.google.com/macros/s/AKfycbw1zjndmbMlCBGNSxd9xpqWls3g2b-7s4CombMRhmkHgWTnaMgFcjg7Fi745VEUNUTQuw/exec' },
+ { id: 'ske', banda: '#4a6da7', sfondo: '#f5f5f5', nome: 'AHF SKE', cosa: 'Guida e servizi per gli studenti', icona: '../ske/icona-180.png', url: 'https://script.google.com/macros/s/AKfycbzGSiYI5Ft25A5XUfVIsTgxwtbNfJnUlCJG5hUVvY71EVNOngha-lFgdpwgM10sv6JWaw/exec' }
 ];
 var el = document.getElementById('elenco');
 APP.forEach(function (a) {
@@ -68,6 +69,7 @@ function mostra() {
   if (!a) return;
   var f = document.createElement('iframe');
   f.src = a.url + '?f=1';
+  if (a.id === 'ske') { try { var s = localStorage.getItem('ahfske_s'); if (s) f.src += '&s=' + encodeURIComponent(s); } catch (e) {} }
   f.allow = 'camera *; microphone *; clipboard-write *';
   q = document.createElement('div'); q.id = 'quadro'; q.appendChild(f);
   document.body.appendChild(q);
@@ -101,6 +103,16 @@ window.addEventListener('message', function (ev) {      // l'app (nel riquadro) 
     if (d.tipo === 'ske-pw?') ev.source.postMessage({ tipo: 'ske-pw', k: d.k, pw: localStorage.getItem(d.k) || '', dev: devTelefono() }, ev.origin);   // dev: segno fisso del telefono (03/12/2026)
     else if (d.tipo === 'ske-pw-salva' && d.pw) localStorage.setItem(d.k, String(d.pw));
     else if (d.tipo === 'ske-pw-cancella') localStorage.removeItem(d.k);
+  } catch (e) {}
+});
+// AHF SKE: accesso ricordato su questo telefono, stessa memoria della sua pagina di passaggio
+window.addEventListener('message', function (ev) {
+  var h = ''; try { h = new URL(ev.origin).hostname; } catch (e) {}
+  var d = ev.data;
+  if (!/(^|\.)googleusercontent\.com$/.test(h) || !d || location.hash !== '#ske' || !dalRiquadro(ev.source)) return;
+  try {
+    if (d.tipo === 'ske-hub?') ev.source.postMessage({ tipo: 'ske-hub-dati', dati: JSON.parse(localStorage.getItem('ahfske') || '{}') }, ev.origin);
+    else if (d.tipo === 'ske-hub-salva') localStorage.setItem('ahfske', JSON.stringify(d.dati || {}));
   } catch (e) {}
 });
 window.addEventListener('hashchange', mostra);

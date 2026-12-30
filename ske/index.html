@@ -20,7 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f5f5f5}
 var EXEC='https://script.google.com/macros/s/AKfycbzGSiYI5Ft25A5XUfVIsTgxwtbNfJnUlCJG5hUVvY71EVNOngha-lFgdpwgM10sv6JWaw/exec';
 var f=document.createElement('iframe');
 var q=new URLSearchParams(location.search);
-f.src=EXEC+'?f=1'+(q.get('s')?'&s='+encodeURIComponent(q.get('s')):'')+(q.get('admin')==='1'?'&admin=1':'');
+var s=q.get('s')||'';try{if(s)localStorage.setItem('ahfske_s',s);else s=localStorage.getItem('ahfske_s')||''}catch(e){}
+f.src=EXEC+'?f=1'+(s?'&s='+encodeURIComponent(s):'')+(q.get('admin')==='1'?'&admin=1':'');
 f.allow='clipboard-write *; camera *';
 // risponde solo all'app che sta nel nostro riquadro: la memoria (accesso ricordato) resta su questo telefono
 function dalRiquadro(w){if(window!==window.top)return false;var m=f.contentWindow;for(var i=0;m&&w&&i<10;i++){if(w===m)return true;if(w===w.parent)break;w=w.parent}return false}
