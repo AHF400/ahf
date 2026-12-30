@@ -37,6 +37,9 @@
  #banda{position:fixed;top:0;left:0;right:0;z-index:2;height:calc(env(safe-area-inset-top) + 22px);background:linear-gradient(90deg,#e4572e,#f08a24 75%,#f29a2c)}
  #quadro{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 22px);bottom:0}
  #quadro iframe{display:block;width:100%;height:100%;border:0}
+ html.ske #banda{height:calc(env(safe-area-inset-top) + 34px);display:flex;align-items:flex-end}
+ html.ske #quadro{top:calc(env(safe-area-inset-top) + 34px)}
+ #torna{padding:0 18px 8px 12px;color:#fff;text-decoration:none;font:600 15px -apple-system,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -50,7 +53,8 @@
 var EXEC = "https://script.google.com/macros/s/AKfycbw1zjndmbMlCBGNSxd9xpqWls3g2b-7s4CombMRhmkHgWTnaMgFcjg7Fi745VEUNUTQuw/exec";
 var m = document.getElementById('m');
 var daIcona = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-if (location.hash === '#go=1' || daIcona) {
+var daSke = location.hash === '#go=1&ske';
+if (location.hash === '#go=1' || daSke || daIcona) {
   m.innerHTML = '<p>Apro il menù…</p>';
   document.documentElement.className = 'app';
 // segno fisso di questo telefono (03/12/2026): l'app nel riquadro lo manda col login, così il server lo riconosce
@@ -93,6 +97,11 @@ function devTelefono() {
   document.body.appendChild(quadro);
   var banda = document.createElement('div');
   banda.id = 'banda';
+  if (daSke) {
+    document.documentElement.classList.add('ske');
+    var torna = document.createElement('a'); torna.id = 'torna'; torna.href = '../ske/'; torna.textContent = '‹ AHF SKE';
+    banda.appendChild(torna);
+  }
   document.body.appendChild(banda);
 } else {
   history.replaceState(null, '', '#go=1');   // l'icona salvata aprirà direttamente l'app
