@@ -75,6 +75,9 @@ nav svg{width:24px;height:24px;stroke:currentColor}nav button.si{color:var(--blu
 header #chiave{display:flex;flex-direction:column;align-items:center;flex:none;padding-right:0}
 #chi{display:block;font-size:11px;line-height:1.2;color:var(--tenue);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #storico .togli{display:block;margin-top:10px;padding-left:0}
+.scheda summary>span{flex:1}
+.tile.chiusa::after{content:'🔒';position:absolute;left:6px;bottom:5px;font-size:12px}
+.tile.chiusa{padding-bottom:24px}
 </style></head><body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2.5 1.5-3 5-3 9h3"/></symbol>
@@ -158,6 +161,7 @@ header #chiave{display:flex;flex-direction:column;align-items:center;flex:none;p
   <p class="bozza" id="regesito" role="status"></p>
  </section>
  <section data-p="accesso" hidden>
+  <div id="profilo"><h3>Studenti</h3><p id="profilotesto"></p><button class="entra" id="vairegistra">Registrati e sblocca le sezioni</button><h3>Area admin</h3></div>
   <form id="pw"><label>Password admin<input name="password" type="password" required autocomplete="current-password"></label>
    <button class="entra">Entra</button><p class="bozza" id="pwesito" role="status"></p></form>
  </section>
@@ -268,13 +272,14 @@ function disegna(r){
   const aperte=tutte('.scheda[open]').map(d=>d.id);
   $('#scuola').textContent=r.classe?`${r.classe.numero}ᵃ SKE · ${r.classe.arrivo} – ${r.classe.conferimento}`:'Francavilla Angitola';
   $('#chi').textContent=r.studente?r.studente.nome:'';
+  tutte('.tile[data-v=wifi],.tile[data-v=guasti]').forEach(t=>t.classList.toggle('chiusa',!dentro()));
   if(r.studente)$('#assegnazione').textContent=r.studente.congregazione||'Non ancora disponibile';
   else{$('#assegnazione').innerHTML='<button type="button">Registrati per vederla</button>';
     $('#assegnazione button').onclick=()=>{dopo='adunanze';location.hash='registra'}}
   // nome e cognome restano sul telefono: AHF Lavanderia li ritrova senza passarli nel link
   if(r.studente){mem.nome=r.studente.nome;mem.cognome=r.studente.cognome}else{delete mem.nome;delete mem.cognome}
   ricorda();
-  $('#guida').innerHTML=r.guida.map(g=>`<div class="gruppo"><h3>${esc(g.nome)}</h3>${g.schede.map(x=>`<details class="scheda" id="${esc(x.id)}"><summary>${x.titolo}${x.html===null?'<i class="lucchetto"> 🔒</i>':''}</summary><div class="corpo">${x.html||''}</div></details>`).join('')}</div>`).join('');
+  $('#guida').innerHTML=r.guida.map(g=>`<div class="gruppo"><h3>${esc(g.nome)}</h3>${g.schede.map(x=>`<details class="scheda" id="${esc(x.id)}"><summary><span>${x.titolo}</span>${x.html===null?'<i class="lucchetto">🔒</i>':''}</summary><div class="corpo">${x.html||''}</div></details>`).join('')}</div>`).join('');
   tutte('.scheda summary').forEach(t=>t.onclick=e=>{const d=t.parentNode;if(!d.open&&t.querySelector('.lucchetto')){e.preventDefault();sblocca(d.id)}});
   $('#recapiti').innerHTML=r.pagine.recapiti||'';
   $('#interni').innerHTML=r.pagine.interni||'';$('#boxinterni').hidden=!r.pagine.interni;$('#mostrainterni').hidden=!!r.pagine.interni;
@@ -308,7 +313,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scaricaDop
 let ultimoGiro=0;
 function scaricaDopo(){if(Date.now()-ultimoGiro<30000||!DATI)return;ultimoGiro=Date.now();aggiorna()}
 function sblocca(dove){if(dentro())return true;dopo=dove;location.hash='registra';return false}
-const TITOLI={home:'AHF SKE',guida:'Guida',contatti:'Contatti e numeri',wifi:'Wi-Fi',adunanze:'Assegnazione e adunanze',guasti:'Segnalazioni',registra:'Registrazione',accesso:'Area admin',admin:'Area admin'};
+const TITOLI={home:'AHF SKE',guida:'Guida',contatti:'Contatti e numeri',wifi:'Wi-Fi',adunanze:'Assegnazione e adunanze',guasti:'Segnalazioni',registra:'Registrazione',accesso:'Profilo',admin:'Area admin'};
 function mostra(){
   if(!DATI)return;
   const h=location.hash.slice(1)||'home', scheda=/^p\d+$/.test(h)&&document.getElementById(h);
@@ -322,6 +327,8 @@ function mostra(){
   if(scheda){if(!scheda.querySelector('.lucchetto')||sblocca(h))scheda.open=true;scheda.scrollIntoView()}else scrollTo(0,0);
   if(p==='guasti')storico().catch(()=>{});
   if(p==='admin')datiAdmin().catch(()=>{});
+  if(p==='accesso'){const s=DATI.studente;$('#vairegistra').hidden=!!s;
+    $('#profilotesto').textContent=s?`Registrazione fatta: ${s.nome} ${s.cognome}. Tutte le sezioni sono sbloccate.`:'Registrati con cognome e nome: il codice arriva alla tua email.'}
 }
 function filtra(q){
   q=q.trim().toLowerCase();
@@ -446,6 +453,7 @@ $('#pw').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelect
   const r=await chiama('entraAdmin',{password:f.elements.password.value});
   if(r.errore){$('#pwesito').textContent=r.errore;return}
   mem.admin=r.admin;ricorda();f.reset();$('#pwesito').textContent='';await carica();location.replace('#admin');mostra();})};
+$('#vairegistra').onclick=()=>{dopo='home';location.hash='registra'};
 $('#chiave').onclick=()=>{location.hash='admin';mostra()};
 $('#esci').onclick=async()=>{delete mem.admin;ricorda();await dimentica();ultima='';location.hash='';await carica()};
 $('#mostrainterni').onclick=()=>sblocca('contatti');
