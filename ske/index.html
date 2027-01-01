@@ -78,6 +78,7 @@ header #chiave{display:flex;flex-direction:column;align-items:center;flex:none;p
 .scheda summary>span{flex:1}
 .tile.chiusa::after{content:'🔒';position:absolute;left:6px;bottom:5px;font-size:12px}
 .tile.chiusa{padding-bottom:24px}
+.disp{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
 </style></head><body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2.5 1.5-3 5-3 9h3"/></symbol>
@@ -362,7 +363,7 @@ $('#reg1').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySele
   richiesta=r.richiesta;$('#inviato').textContent='Codice inviato a '+r.email+'. Se non arriva, guarda nello spam.';
   $('#regesito').textContent='';f.hidden=true;$('#reg2').hidden=false;})};
 $('#reg2').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelector('button'),async()=>{
-  const r=await chiama('verifica',{richiesta:richiesta,codice:f.elements.codice.value});
+  const r=await chiama('verifica',{richiesta:richiesta,codice:f.elements.codice.value,disp:dispositivo()});
   if(r.errore){$('#regesito').textContent=r.errore;if(r.ricomincia){f.hidden=true;$('#reg1').hidden=false}return}
   mem.sessione=r.sessione;ricorda();
   // l'ingresso richiede qualche secondo: niente moduli in vista, solo l'esito
@@ -425,13 +426,20 @@ $('#fprom').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySel
 $('#promacceso').onclick=e=>{const b=e.target;conferma(b)&&conTasto(b,async()=>{await chiama('accendiPromemoria',{attivo:!b.dataset.acceso});await promemoria()})
   .then(()=>promemoria())};
 
+// solo il tipo (il modello non si può sapere)
+function dispositivo(){const u=navigator.userAgent;
+  const t=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Altro';
+  return t+(matchMedia('(display-mode: standalone)').matches?' · app':'')}
+function dispositivi(d){if(!d)return'';if(!d.length)return'<small>Non ancora registrato</small>';
+  return `<small>📱 ${d.length===1?'1 dispositivo':d.length+' dispositivi'}</small>`+d.map(y=>`<div class="disp"><small>${esc(y.tipo||'Tipo non noto')} · ${esc(y.creata.split('-').reverse().slice(0,2).join('/'))}</small><button class="togli" data-scollega="${esc(y.id)}">Scollega</button></div>`).join('')}
 async function datiAdmin(){
   const r=await chiama('datiAdmin');if(r.errore)return;
   promemoria().catch(()=>{});
   $('#calendario').innerHTML=r.classi.map(c=>`<tr class="${c.conferimento<r.oggi?'scaduto':''}"><td>${esc(c.numero)}ᵃ</td><td>${giorno(c.arrivo)} – ${giorno(c.conferimento)}<br><button data-classe="${esc(c.numero)}">Elimina</button></td></tr>`).join('');
-  $('#studenti').innerHTML=r.studenti.map(x=>`<div class="riga"><b>${esc(x.cognome)} ${esc(x.nome)}</b><small>${esc(x.email)}</small><select data-assegna="${esc(x.email)}" aria-label="Congregazione di ${esc(x.nome)}">${[...new Set(['','Curinga','Francavilla Angitola',x.congregazione||''])].map(v=>`<option value="${esc(v)}"${v===(x.congregazione||'')?' selected':''}>${esc(v||'Congregazione non inserita')}</option>`).join('')}</select><button class="togli" data-email="${esc(x.email)}">Elimina</button></div>`).join('')||'<div class="riga">Nessuno studente in elenco.</div>';
+  $('#studenti').innerHTML=r.studenti.map(x=>`<div class="riga"><b>${esc(x.cognome)} ${esc(x.nome)}</b><small>${esc(x.email)}</small>${dispositivi(x.dispositivi)}<select data-assegna="${esc(x.email)}" aria-label="Congregazione di ${esc(x.nome)}">${[...new Set(['','Curinga','Francavilla Angitola',x.congregazione||''])].map(v=>`<option value="${esc(v)}"${v===(x.congregazione||'')?' selected':''}>${esc(v||'Congregazione non inserita')}</option>`).join('')}</select><button class="togli" data-email="${esc(x.email)}">Elimina</button></div>`).join('')||'<div class="riga">Nessuno studente in elenco.</div>';
   $('#fwifi').elements.wifi.value=r.wifi;$('#link').textContent=r.link;
   tutte('[data-classe]').forEach(b=>b.onclick=()=>conferma(b)&&conTasto(b,async()=>{await chiama('togliClasse',{numero:b.dataset.classe});await aggiornaAdmin()}));
+  tutte('[data-scollega]').forEach(b=>b.onclick=()=>conferma(b)&&conTasto(b,async()=>{await chiama('scollega',{id:b.dataset.scollega});await datiAdmin()}));
   tutte('[data-email]').forEach(b=>b.onclick=()=>conferma(b)&&conTasto(b,async()=>{await chiama('togliStudente',{email:b.dataset.email});await aggiornaAdmin()}));
 }
 async function aggiornaAdmin(){await carica();await datiAdmin()}
