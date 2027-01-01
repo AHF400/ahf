@@ -151,7 +151,7 @@ header #chiave{display:flex;flex-direction:column;align-items:center;flex:none;p
   <h3 id="stitolo">Le tue segnalazioni</h3><div class="lista" id="storico"></div>
  </section>
  <section data-p="registra" hidden>
-  <form id="reg1"><p>Per questa sezione serve registrarsi, una volta sola: il codice arriva alla tua email commerciale indicata su S-364.</p>
+  <form id="reg1"><p>Per questa sezione serve registrarsi, una volta sola. Usa il cognome e il nome indicati su S-364: il codice arriva alla tua email commerciale indicata su S-364.</p>
    <label>Cognome<input name="cognome" required autocomplete="family-name"></label>
    <label>Nome<input name="nome" required autocomplete="given-name"></label>
    <button class="entra">Mandami il codice</button></form>
@@ -328,7 +328,7 @@ function mostra(){
   if(p==='guasti')storico().catch(()=>{});
   if(p==='admin')datiAdmin().catch(()=>{});
   if(p==='accesso'){const s=DATI.studente;$('#vairegistra').hidden=!!s;
-    $('#profilotesto').textContent=s?`Registrazione fatta: ${s.nome} ${s.cognome}. Tutte le sezioni sono sbloccate.`:'Registrati con cognome e nome: il codice arriva alla tua email commerciale indicata su S-364.'}
+    $('#profilotesto').textContent=s?`Registrazione fatta: ${s.nome} ${s.cognome}. Tutte le sezioni sono sbloccate.`:'Registrati con il cognome e il nome indicati su S-364: il codice arriva alla tua email commerciale indicata su S-364.'}
 }
 function filtra(q){
   q=q.trim().toLowerCase();
