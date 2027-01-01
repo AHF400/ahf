@@ -2,37 +2,492 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AHF SKE</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AHF SKE">
-<meta name="theme-color" content="#4a6da7">
-<meta name="robots" content="noindex">
-<link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" type="image/png" href="icona-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AHF SKE"><meta name="theme-color" content="#4a6da7"><meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" type="image/png" href="icona-512.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#f5f5f5}
-@media(prefers-color-scheme:dark){html,body{background:#111}}
-#banda{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 22px);background:#4a6da7}
-#quadro{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 22px);bottom:0}
-#quadro iframe{width:100%;height:100%;border:0;display:block}
+:root{--blu:#4a6da7;--fondo:#f5f5f5;--carta:#fff;--testo:#292929;--tenue:#6e6e6e;--riga:#e2e2e2}
+@media(prefers-color-scheme:dark){:root{--blu:#8aabe0;--fondo:#111;--carta:#1c1c1c;--testo:#ececec;--tenue:#9a9a9a;--riga:#2e2e2e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--testo);font:16px/1.5 -apple-system,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:active,a.tile:active{opacity:.55}
+a{color:var(--blu)}
+header{position:sticky;top:0;z-index:2;background:var(--carta);border-bottom:1px solid var(--riga);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:8px;min-height:58px}
+header button{border:0;background:none;color:var(--blu);font-size:26px;line-height:1;padding:4px 10px 6px 0}
+header div{flex:1}header b{display:block;font-size:17px;font-weight:600}header small{color:var(--tenue);font-size:12px;display:block}
+main{max-width:640px;margin:0 auto;padding:16px 14px 96px}
+h3{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:22px 2px 8px}
+main section>h3:first-child,#guida .gruppo:first-of-type h3{margin-top:6px}
+.griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--carta);border:1px solid var(--riga);border-radius:6px;padding:14px 8px 10px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;text-align:center;font-size:13px;line-height:1.25;text-decoration:none;color:var(--testo)}
+.tile{position:relative}.soon{cursor:default}.soon svg{stroke:var(--tenue)}.soon,.soon:active{color:var(--tenue);opacity:.65}
+.soon em{position:absolute;top:5px;right:5px;font:700 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;border:1px solid var(--riga);border-radius:99px;padding:3px 6px}
+#chiave{font-size:0;padding:4px}#chiave svg{width:24px;height:24px}
+svg{width:28px;height:28px;fill:none;stroke:var(--blu);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lista{background:var(--carta);border:1px solid var(--riga);border-radius:6px}
+.riga{display:block;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--riga);background:none;text-align:left;text-decoration:none;color:var(--testo)}
+.riga:last-child{border-bottom:0}.riga small{display:block;color:var(--tenue);font-size:13px}
+.riga .cat{color:var(--blu);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.filtri{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.filtri button{flex:none;border:1px solid var(--riga);background:var(--carta);border-radius:99px;padding:6px 14px;font-size:14px}
+.filtri button.si{background:var(--blu);border-color:var(--blu);color:var(--carta)}
+input{width:100%;padding:11px 14px;border:1px solid var(--riga);border-radius:6px;background:var(--carta)}
+.scheda{background:var(--carta);border:1px solid var(--riga);margin-top:-1px;scroll-margin-top:70px}
+summary{padding:13px 14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"›";color:var(--tenue)}details[open] summary::after{transform:rotate(90deg)}
+.corpo{padding:8px 16px 12px;border-top:1px solid var(--riga);overflow-wrap:anywhere}
+.corpo img,.corpo video{width:100%;margin-top:8px;display:block}
+.giro{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.giro img{width:85%;flex:none;scroll-snap-align:start}
+table{width:100%;border-collapse:collapse;background:var(--carta);border:1px solid var(--riga)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--riga)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+td:first-child{width:28%;font-size:13px;color:var(--tenue)}
+td small{display:block;color:var(--tenue);font-size:13px;white-space:pre-line}
+td .cat{color:var(--blu);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+tr.scaduto{opacity:.55}
+.piu{display:block;margin:14px 0 0;border:1px solid var(--riga);background:var(--carta);border-radius:6px;padding:10px 14px}
+td button{border:0;background:none;color:var(--blu);padding:6px 12px 0 0;font-size:14px}
+label{display:block;font-size:13px;color:var(--tenue);margin-top:10px}
+select,textarea{width:100%;padding:11px 14px;border:1px solid var(--riga);border-radius:6px;background:var(--carta);font:inherit;color:var(--testo)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--carta);border-top:1px solid var(--riga);padding-bottom:env(safe-area-inset-bottom)}
+nav{justify-content:center}nav button{flex:0 0 120px;border:0;background:none;padding:8px 0 6px;font-size:11px;color:var(--tenue);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav svg{width:24px;height:24px;stroke:currentColor}nav button.si{color:var(--blu)}
+.bozza{color:var(--tenue);font-size:13px;margin:10px 2px}
+#porta{max-width:340px;margin:20vh auto;padding:0 20px;text-align:center}
+.entra{width:100%;margin-top:10px;background:var(--blu);color:var(--carta);border:0;border-radius:6px;padding:12px;font-weight:600}
+.lucchetto{font-style:normal}
+.nota{margin:8px 0;padding:10px 12px;background:var(--fondo);border-radius:6px;font-size:14px}.nota b{display:block}
+.interni{margin:0}.interni div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--riga)}
+.interni div:last-child{border-bottom:0}.interni dd{margin:0;font:600 18px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--blu);background:var(--fondo);border-radius:6px;padding:4px 10px}
+.foto{border:0;padding:0}.riga select{margin-top:8px}
+.togli{border:0;background:none;color:var(--blu);padding:6px 0 0;font-size:14px}
+.pagina .corpo{border-top:0}
+.corpo img{cursor:zoom-in}
+#lente{position:fixed;inset:0;z-index:9;background:#000;touch-action:none;overflow:hidden;cursor:grab}
+#lente img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;transform-origin:center}
+#lente div{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center;gap:10px}
+#lente button{min-width:52px;height:44px;border:0;border-radius:99px;background:rgba(255,255,255,.92);color:#222;font-size:20px;padding:0 16px}
+
+#barra{position:fixed;top:0;left:0;height:3px;width:40%;background:var(--blu);z-index:20;animation:scorre 1s linear infinite}
+@keyframes scorre{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#barra{animation:none;width:100%}}
+.logo{width:38px;height:38px;border-radius:9px;flex:none}#indietro:not([hidden])~.logo{display:none}
+header #chiave{display:flex;flex-direction:column;align-items:center;flex:none;padding-right:0}
+#chi{display:block;font-size:11px;line-height:1.2;color:var(--tenue);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#storico .togli{display:block;margin-top:10px;padding-left:0}
 </style></head><body>
-<div id="banda"></div><div id="quadro"></div>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2.5 1.5-3 5-3 9h3"/></symbol>
+ <symbol id="i-lav" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="4.5"/><path d="M7 6.5h1M10 6.5h1"/></symbol>
+ <symbol id="i-pal" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></symbol>
+ <symbol id="i-taglio" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 17M8 16.5 20 7"/></symbol>
+ <symbol id="i-inviti" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10M12 17.5s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6Z"/></symbol>
+ <symbol id="i-adun" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h7"/></symbol>
+ <symbol id="i-guasto" viewBox="0 0 24 24"><path d="M14.5 6a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3L16.500 8M14.5 6a4 4 0 0 1 4-2.500l-2.500 2.500 2 2 2.500-2.500"/></symbol>
+ <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.500 9a14 14 0 0 1 19 0M6 12.500a9 9 0 0 1 12 0M9.500 16a4 4 0 0 1 5 0M12 19.500h.01"/></symbol>
+ <symbol id="i-admin" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6 8-6s7 1.500 8 6"/></symbol>
+ <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/></symbol>
+ <symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-1.500v14c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-14C17 4 14 4.500 12 6Zm0 0v14"/></symbol>
+</svg>
+
+<div id="barra" hidden></div>
+<header><button id="indietro" hidden aria-label="Indietro">‹</button><img class="logo" alt="" src="data:image/png;base64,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"><div><b id="titolo">AHF SKE</b><small id="scuola">Francavilla Angitola</small></div><button id="chiave" aria-label="Accesso admin"><svg><use href="#i-admin"/></svg><span id="chi"></span></button></header>
+<main>
+ <p class="bozza" id="attesa">Carico…</p>
+ <section data-p="home" hidden>
+  <h3>Servizi</h3>
+  <div class="griglia">
+   <a class="tile" target="_top" href="https://ahf400.github.io/ahf/ristoro/#go=1&amp;ske"><svg><use href="#i-menu"/></svg>Menù settimanale</a>
+   <a class="tile" target="_top" href="https://ahf400.github.io/ahf/lavanderia/#ske"><svg><use href="#i-lav"/></svg>Prenota lavanderia</a>
+   <a class="tile" target="_blank" rel="noopener" href="https://www.notion.so/gdslink/Prenotazione-Palestra-2aa3dcf139e8804585b7d3a4649bb7a4"><svg><use href="#i-pal"/></svg>Prenota palestra</a>
+   <button class="tile soon" disabled><em>SOON</em><svg><use href="#i-taglio"/></svg>Taglio capelli</button>
+   <button class="tile soon" disabled><em>SOON</em><svg><use href="#i-inviti"/></svg>Inviti a pranzo</button>
+   <button class="tile" data-v="adunanze"><svg><use href="#i-adun"/></svg>Assegnazione e adunanze</button>
+  </div>
+  <h3>Informazioni</h3>
+  <div class="griglia">
+   <button class="tile" data-v="guida"><svg><use href="#i-libro"/></svg>Guida</button>
+   <button class="tile" data-v="contatti"><svg><use href="#i-tel"/></svg>Contatti e numeri</button>
+   <button class="tile" data-v="wifi"><svg><use href="#i-wifi"/></svg>Wi-Fi</button>
+  </div>
+  <h3>Assistenza</h3>
+  <div class="griglia">
+   <button class="tile" data-v="guasti"><svg><use href="#i-guasto"/></svg>Segnalazioni</button>
+  </div>
+ </section>
+ <section data-p="guida" hidden>
+  <input id="cerca" type="search" placeholder="Cerca: chiavi, lavanderia, palestra…">
+  <div id="guida"></div>
+ </section>
+ <section data-p="contatti" hidden>
+  <h3>Recapiti</h3><div class="lista pagina"><div class="corpo" id="recapiti"></div></div>
+  <h3>Numeri interni</h3><div class="lista pagina" id="boxinterni"><div class="corpo" id="interni"></div></div>
+  <button class="piu" id="mostrainterni">🔒 Mostra i numeri interni</button>
+ </section>
+ <section data-p="wifi" hidden>
+  <div class="lista pagina"><div class="corpo" id="testowifi"></div></div>
+  <button class="entra" id="copia">Copia la password</button>
+ </section>
+ <section data-p="adunanze" hidden>
+  <h3>La tua assegnazione</h3>
+  <div class="lista"><div class="riga" id="assegnazione">Non ancora disponibile</div></div>
+  <h3>Curinga</h3><div class="lista"><div class="riga">Mercoledì 19:00</div><div class="riga">Sabato 18:30</div></div>
+  <h3>Francavilla Angitola</h3><div class="lista"><div class="riga">Giovedì 19:00</div><div class="riga">Domenica 10:00</div></div>
+  <p class="bozza">Orari verificati su jw.org il 30 dicembre 2026.</p>
+ </section>
+ <section data-p="guasti" hidden>
+  <form id="guasto">
+   <label>Numero dell'alloggio o locale<input name="luogo" required maxlength="40" placeholder="es. 1408, lavanderia"></label>
+   <label>Tipo di guasto<select name="tipo"><option>Acqua e scarichi</option><option>Elettricità e luci</option><option>Riscaldamento e clima</option><option>Elettrodomestici</option><option>Porte, finestre, arredi</option><option>Internet</option><option>Altro</option></select></label>
+   <label>Cosa succede<textarea name="testo" rows="4" required maxlength="600"></textarea></label>
+   <label>Foto (facoltativa)<input name="foto" type="file" accept="image/*"></label>
+   <button class="entra">Invia segnalazione</button>
+   <p class="bozza" id="esito" role="status"></p>
+  </form>
+  <h3 id="stitolo">Le tue segnalazioni</h3><div class="lista" id="storico"></div>
+ </section>
+ <section data-p="registra" hidden>
+  <form id="reg1"><p>Per questa sezione serve registrarsi. Si fa una volta sola.</p>
+   <label>Cognome<input name="cognome" required autocomplete="family-name"></label>
+   <label>Nome<input name="nome" required autocomplete="given-name"></label>
+   <button class="entra">Mandami il codice</button></form>
+  <form id="reg2" hidden><p id="inviato"></p>
+   <label>Codice di 6 cifre<input name="codice" required inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+   <button class="entra">Conferma</button></form>
+  <p class="bozza" id="regesito" role="status"></p>
+ </section>
+ <section data-p="accesso" hidden>
+  <form id="pw"><label>Password admin<input name="password" type="password" required autocomplete="current-password"></label>
+   <button class="entra">Entra</button><p class="bozza" id="pwesito" role="status"></p></form>
+ </section>
+ <section data-p="admin" hidden>
+  <h3>Calendario delle SKE</h3>
+  <table><thead><tr><th>SKE</th><th>Dall'arrivo al conferimento</th></tr></thead><tbody id="calendario"></tbody></table>
+  <form id="classe"><label>Numero<input name="numero" type="number" min="1" required></label>
+   <label>Arrivo studenti<input name="arrivo" type="date" required></label>
+   <label>Conferimento<input name="conferimento" type="date" required></label>
+   <button class="entra">Salva classe</button></form>
+  <h3>Studenti della scuola in corso</h3><div class="lista" id="studenti"></div>
+  <form id="aggiungi"><label>Uno per riga: Cognome; Nome; email personale; Congregazione<textarea name="righe" rows="4" required placeholder="Rossi; Maria; maria.rossi@example.com"></textarea></label>
+   <button class="entra">Aggiungi studenti</button><p class="bozza" id="addesito" role="status"></p></form>
+  <h3>Password Wi-Fi</h3>
+  <form id="fwifi"><input name="wifi" required maxlength="63" aria-label="Password Wi-Fi"><button class="piu">Salva password</button></form>
+  <h3>Promemoria nel gruppo</h3>
+  <div class="lista" id="promemoria"></div>
+  <p class="bozza" id="promstato" role="status"></p>
+  <button class="piu" id="promacceso">Pubblicazione automatica</button>
+  <button class="piu" id="promnuovo">Nuovo promemoria</button>
+  <form id="fprom" hidden>
+   <input type="hidden" name="id">
+   <label>Titolo<input name="titolo" required maxlength="80"></label>
+   <label>Testo (**grassetto**, __corsivo__)<textarea name="testo" rows="8" required maxlength="3500"></textarea></label>
+   <label>Quando<select name="tipo"><option value="settimana">Ogni settimana</option><option value="arrivo">Giorni dall’arrivo</option><option value="partenza">Giorni dal conferimento</option></select></label>
+   <label>Giorno (1 = lunedì … 7 = domenica; negli altri casi i giorni prima, -1, o dopo)<input name="giorno" type="number" required></label>
+   <label>Ora di uscita<input name="ora" type="time" required></label>
+   <label>Cancellare dopo giorni (0 = lo stesso)<input name="cancella_dopo" type="number" min="0" max="30" required></label>
+   <label>Ora di cancellazione<input name="cancella_ora" type="time" required></label>
+   <label>Attivo<select name="attivo"><option value="si">Sì</option><option value="no">No</option></select></label>
+   <button class="entra">Salva promemoria</button>
+  </form>
+  <h3>Link degli studenti</h3>
+  <div class="lista"><div class="riga"><span id="link"></span></div></div>
+  <button class="piu" id="copialink">Copia il link</button>
+  <button class="piu" id="rigenera">Rigenera link</button>
+  <h3>Fine scuola</h3>
+  <p class="bozza">Cancella studenti, accessi, segnalazioni e foto, e crea un link nuovo.</p>
+  <button class="piu" id="chiudi">Chiudi la scuola</button>
+  <button class="piu" id="esci">Esci dall'area admin</button>
+ </section>
+</main>
+<nav><button data-v="home"><svg><use href="#i-casa"/></svg>Home</button></nav>
+<div id="lente" hidden role="dialog" aria-label="Immagine ingrandita">
+ <div><button data-z="meno" aria-label="Rimpicciolisci">−</button><button data-z="tutto">Intera</button><button data-z="piu" aria-label="Ingrandisci">+</button><button data-z="chiudi" aria-label="Chiudi">✕</button></div>
+</div>
 <script>
-var EXEC='https://script.google.com/macros/s/AKfycbzGSiYI5Ft25A5XUfVIsTgxwtbNfJnUlCJG5hUVvY71EVNOngha-lFgdpwgM10sv6JWaw/exec';
-var f=document.createElement('iframe');
-var q=new URLSearchParams(location.search);
-var s=q.get('s')||'';try{if(s)localStorage.setItem('ahfske_s',s);else s=localStorage.getItem('ahfske_s')||''}catch(e){}
-f.src=EXEC+'?f=1'+(s?'&s='+encodeURIComponent(s):'')+(q.get('admin')==='1'?'&admin=1':'');
-f.allow='clipboard-write *; camera *';
-// risponde solo all'app che sta nel nostro riquadro: la memoria (accesso ricordato) resta su questo telefono
-function dalRiquadro(w){if(window!==window.top)return false;var m=f.contentWindow;for(var i=0;m&&w&&i<10;i++){if(w===m)return true;if(w===w.parent)break;w=w.parent}return false}
-addEventListener('message',function(ev){
-  var h='';try{h=new URL(ev.origin).hostname}catch(e){}
-  if(!/(^|\.)googleusercontent\.com$/.test(h)||!ev.data||!dalRiquadro(ev.source))return;
-  var chiave=q.get('admin')==='1'?'ahfske_admin':'ahfske';
+const EXEC='https://script.google.com/macros/s/AKfycbzGSiYI5Ft25A5XUfVIsTgxwtbNfJnUlCJG5hUVvY71EVNOngha-lFgdpwgM10sv6JWaw/exec';
+const Q=new URLSearchParams(location.search);
+const PARAM={s:Q.get('s')||'',admin:Q.get('admin')==='1'};
+try{if(PARAM.s)localStorage.setItem('ahfske_s',PARAM.s);else PARAM.s=localStorage.getItem('ahfske_s')||''}catch(e){}
+const $=s=>document.querySelector(s), tutte=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// memoria del telefono (le stesse chiavi di prima: chi è registrato resta registrato)
+const CHIAVE=PARAM.admin?'ahfske_admin':'ahfske', COPIA=CHIAVE+'_dati';
+const leggi=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}};
+const scrivi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mem=leggi(CHIAVE,{});
+function ricorda(){scrivi(CHIAVE,mem)}
+// foto, video e segnalazioni in attesa stanno nell'archivio del telefono
+const archivio=new Promise(ok=>{try{const r=indexedDB.open(CHIAVE,1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('media');r.result.createObjectStore('coda')};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
+async function arch(nome,modo,fn){const db=await archivio;if(!db)return;
+  return new Promise(ok=>{const t=db.transaction(nome,modo),r=fn(t.objectStore(nome));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ok()})}
+async function dimentica(){
+  try{localStorage.removeItem(COPIA);localStorage.removeItem(CHIAVE+'_storico')}catch(e){}
+  await arch('media','readwrite',s=>s.clear());
+}
+// ogni richiesta passa da qui: barra in alto finché il server non risponde
+let inCorso=0;
+function chiama(azione,d,zitta){
+  if(!zitta){inCorso++;$('#barra').hidden=false}
+  const stop=new AbortController(), t=setTimeout(()=>stop.abort(),60000);
+  return fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:stop.signal,
+      body:JSON.stringify({a:azione,d:Object.assign({sessione:mem.sessione,admin:mem.admin,s:PARAM.s},d||{})})})
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .finally(()=>{clearTimeout(t);if(!zitta&&!--inCorso)$('#barra').hidden=true});
+}
+// tasto bloccato finché il lavoro non è finito
+async function conTasto(tasto,fn){
+  if(tasto.disabled)return;const prima=tasto.textContent;tasto.disabled=true;tasto.textContent='Attendi…';
+  try{await fn()}catch(e){alert('Serve la connessione a internet: controllala e riprova.')}
+  tasto.disabled=false;tasto.textContent=prima;
+}
+const conferma=t=>{if(t.dataset.ok)return true;t.dataset.ok=1;const p=t.textContent;t.textContent='Confermi?';setTimeout(()=>{delete t.dataset.ok;t.textContent=p},4000);return false};
+
+let DATI=null, dopo='', richiesta='';
+const dentro=()=>!!(DATI&&(DATI.studente||DATI.admin));
+let ultima='';
+async function carica(zitta){
+  const r=await chiama('avvio',null,zitta);
+  if(r.errore)throw new Error(r.errore);
+  if(r.linkScaduto){DATI=null;ultima='';await dimentica();$('#attesa').hidden=false;
+    $('#attesa').innerHTML='Per entrare apri il link ricevuto per questa scuola.<br>Se sei nell’elenco degli studenti puoi anche registrarti.<br><br><button type="button" data-apri="registra">Registrati</button> <button type="button" data-apri="accesso">Area admin</button>';
+    tutte('#attesa [data-apri]').forEach(b=>b.onclick=()=>{$('#attesa').hidden=true;tutte('section').forEach(s=>s.hidden=s.dataset.p!==b.dataset.apri)});
+    tutte('section').forEach(s=>s.hidden=true);$('nav').hidden=true;return false;}
+  if(!r.studente&&mem.sessione){delete mem.sessione;ricorda();await dimentica()}
+  if(!r.admin&&mem.admin){delete mem.admin;ricorda()}
+  const copia=JSON.stringify(r), nuova=copia!==ultima;
+  if(nuova){const prima=DATI&&DATI.classe&&DATI.classe.numero;
+    if(prima&&r.classe&&prima!==r.classe.numero)await dimentica();
+    ultima=copia;scrivi(COPIA,r);disegna(r)}
+  return nuova?'nuovo':'uguale';
+}
+function disegna(r){
+  DATI=r;$('#attesa').hidden=true;$('nav').hidden=false;
+  const aperte=tutte('.scheda[open]').map(d=>d.id);
+  $('#scuola').textContent=r.classe?`${r.classe.numero}ᵃ SKE · ${r.classe.arrivo} – ${r.classe.conferimento}`:'Francavilla Angitola';
+  $('#chi').textContent=r.studente?r.studente.nome:'';
+  if(r.studente)$('#assegnazione').textContent=r.studente.congregazione||'Non ancora disponibile';
+  else{$('#assegnazione').innerHTML='<button type="button">Registrati per vederla</button>';
+    $('#assegnazione button').onclick=()=>{dopo='adunanze';location.hash='registra'}}
+  // nome e cognome restano sul telefono: AHF Lavanderia li ritrova senza passarli nel link
+  if(r.studente){mem.nome=r.studente.nome;mem.cognome=r.studente.cognome}else{delete mem.nome;delete mem.cognome}
+  ricorda();
+  $('#guida').innerHTML=r.guida.map(g=>`<div class="gruppo"><h3>${esc(g.nome)}</h3>${g.schede.map(x=>`<details class="scheda" id="${esc(x.id)}"><summary>${x.titolo}${x.html===null?'<i class="lucchetto"> 🔒</i>':''}</summary><div class="corpo">${x.html||''}</div></details>`).join('')}</div>`).join('');
+  tutte('.scheda summary').forEach(t=>t.onclick=e=>{const d=t.parentNode;if(!d.open&&t.querySelector('.lucchetto')){e.preventDefault();sblocca(d.id)}});
+  $('#recapiti').innerHTML=r.pagine.recapiti||'';
+  $('#interni').innerHTML=r.pagine.interni||'';$('#boxinterni').hidden=!r.pagine.interni;$('#mostrainterni').hidden=!!r.pagine.interni;
+  $('#testowifi').innerHTML=r.pagine.wifi||'';
+  aperte.forEach(id=>{const d=document.getElementById(id);if(d){d.open=true;caricaMedia(d)}});
+  caricaMedia($('#recapiti'));
+}
+// foto e video di tutta la guida, uno alla volta, per quando non c'è rete
+async function scarica(){
+  if(!DATI)return;
+  const html=DATI.guida.flatMap(g=>g.schede.map(x=>x.html||'')).join('')+Object.values(DATI.pagine).join('');
+  for(const m of html.matchAll(/data-media="([^"]+)"/g)){try{await prendi(m[1],true)}catch(e){return}}
+}
+// segnalazioni scritte senza rete: partono appena torna
+let spedendo=false;
+async function spedisci(){
+  if(spedendo||!mem.sessione&&!mem.admin)return;spedendo=true;
+  try{for(const k of await arch('coda','readonly',s=>s.getAllKeys())||[]){
+      const g=await arch('coda','readonly',s=>s.get(k));if(!g)continue;
+      const r=await chiama('segnala',g,true);
+      if(r.errore){$('#esito').textContent='Una segnalazione salvata non è partita: '+r.errore;break}
+      await arch('coda','readwrite',s=>s.delete(k));$('#esito').textContent='Segnalazione salvata: inviata ✓';
+    }}catch(e){}
+  spedendo=false;
+}
+async function aggiorna(){
+  try{const e=await carica(true);if(!e)return;if(e==='nuovo')mostra();await spedisci();await scarica()}catch(e){}
+}
+addEventListener('online',()=>{ultimoGiro=0;scaricaDopo()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scaricaDopo()});
+let ultimoGiro=0;
+function scaricaDopo(){if(Date.now()-ultimoGiro<30000||!DATI)return;ultimoGiro=Date.now();aggiorna()}
+function sblocca(dove){if(dentro())return true;dopo=dove;location.hash='registra';return false}
+const TITOLI={home:'AHF SKE',guida:'Guida',contatti:'Contatti e numeri',wifi:'Wi-Fi',adunanze:'Assegnazione e adunanze',guasti:'Segnalazioni',registra:'Registrazione',accesso:'Area admin',admin:'Area admin'};
+function mostra(){
+  if(!DATI)return;
+  const h=location.hash.slice(1)||'home', scheda=/^p\d+$/.test(h)&&document.getElementById(h);
+  let p=scheda?'guida':(TITOLI[h]?h:'home');
+  if(p==='admin'&&!DATI.admin)p='accesso';
+  if((p==='guasti'||p==='wifi')&&!sblocca(p))return;
+  tutte('section').forEach(s=>s.hidden=s.dataset.p!==p);
+  $('#titolo').textContent=TITOLI[p];$('#indietro').hidden=p==='home';
+  tutte('nav button').forEach(b=>b.classList.toggle('si',b.dataset.v===p));
+  $('#cerca').value='';filtra('');
+  if(scheda){if(!scheda.querySelector('.lucchetto')||sblocca(h))scheda.open=true;scheda.scrollIntoView()}else scrollTo(0,0);
+  if(p==='guasti')storico().catch(()=>{});
+  if(p==='admin')datiAdmin().catch(()=>{});
+}
+function filtra(q){
+  q=q.trim().toLowerCase();
+  tutte('.scheda').forEach(d=>d.hidden=!!q&&!d.textContent.toLowerCase().includes(q));
+  tutte('.gruppo').forEach(g=>g.hidden=!g.querySelector('.scheda:not([hidden])'));
+}
+
+// foto e video arrivano dal server solo quando servono (scheda o pagina aperta)
+const tenuti={};
+async function prendi(nome,zitta){
+  if(tenuti[nome])return tenuti[nome];
+  let blob=await arch('media','readonly',s=>s.get(nome));
+  if(!blob){const r=await chiama('media',{nome:nome},zitta);if(r.errore)throw new Error(r.errore);
+    const b=atob(r.dati),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+    blob=new Blob([a],{type:r.tipo});await arch('media','readwrite',s=>s.put(blob,nome));}
+  return tenuti[nome]=tenuti[nome]||URL.createObjectURL(blob);
+}
+function caricaMedia(dove){
+  dove.querySelectorAll('[data-media]').forEach(async m=>{
+    if(m.dataset.stato)return;m.dataset.stato='1';const nome=m.dataset.media;
+    try{m.src=await prendi(nome)}catch(e){delete m.dataset.stato}   // riprova alla prossima apertura
+  });
+}
+// «toggle» non risale: lo si ascolta in cattura
+document.addEventListener('toggle',e=>{if(e.target.open)caricaMedia(e.target)},true);
+
+// registrazione
+$('#reg1').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelector('button'),async()=>{
+  const r=await chiama('codice',{cognome:f.elements.cognome.value,nome:f.elements.nome.value});
+  if(r.errore){$('#regesito').textContent=r.errore;return}
+  richiesta=r.richiesta;$('#inviato').textContent='Codice inviato a '+r.email+'. Se non arriva, guarda nello spam.';
+  $('#regesito').textContent='';f.hidden=true;$('#reg2').hidden=false;})};
+$('#reg2').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelector('button'),async()=>{
+  const r=await chiama('verifica',{richiesta:richiesta,codice:f.elements.codice.value});
+  if(r.errore){$('#regesito').textContent=r.errore;if(r.ricomincia){f.hidden=true;$('#reg1').hidden=false}return}
+  mem.sessione=r.sessione;ricorda();
+  // l'ingresso richiede qualche secondo: niente moduli in vista, solo l'esito
+  f.hidden=true;$('#reg1').hidden=true;$('#regesito').textContent='Registrazione riuscita ✓ Sto aprendo la pagina…';
+  try{await carica();location.replace('#'+(dopo||'home'));mostra();scarica();}
+  catch(err){$('#regesito').textContent='Registrato ✓ Riapri l’app appena c’è connessione.'}
+  finally{f.reset();$('#reg1').reset();$('#reg1').hidden=false;$('#regesito').textContent='';}})};
+
+// segnalazioni
+const riduci=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{
+  const k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.7))};i.onerror=no;i.src=u;});
+const EMOJI={'In attesa':'⏳','Presa in carico':'👀','Inoltrata ai tecnici per la risoluzione':'📤','Risolta':'✅'};
+async function storico(){
+  const admin=DATI.admin;$('#stitolo').textContent=admin?'Tutte le segnalazioni':'Le tue segnalazioni';
+  let r,vecchio='';
+  try{r=await chiama('segnalazioni');if(r.errore)return;scrivi(CHIAVE+'_storico',r)}
+  catch(e){r=leggi(CHIAVE+'_storico',{elenco:[]});vecchio='<p class="bozza">Senza connessione: elenco all’ultimo aggiornamento.</p>'}
+  const inattesa=(await arch('coda','readonly',s=>s.getAll())||[]).map(g=>`<div class="riga"><span class="cat">🕓 Da inviare</span><b>${esc(g.luogo)} · ${esc(g.tipo)}</b><small>${esc(g.testo)}</small></div>`).join('');
+  $('#storico').innerHTML=vecchio+inattesa+r.elenco.map(g=>`<div class="riga"><span class="cat">${EMOJI[g.stato]||''} ${esc(g.stato)}</span> <small>${esc(g.quando)}${g.chi?' · '+esc(g.chi):''}</small><b>${esc(g.luogo)} · ${esc(g.tipo)}</b><small>${esc(g.testo)}</small>${g.foto?`<button class="togli" data-foto="${esc(g.id)}">Vedi la foto</button>`:''}${g.stato==='Risolta'?`<button class="togli" data-riapri="${esc(g.id)}">Riapri la segnalazione</button>`:''}${admin?`<select data-stato="${esc(g.id)}" aria-label="Stato">${['In attesa','Presa in carico','Inoltrata ai tecnici per la risoluzione','Risolta'].map(x=>`<option value="${x}"${x===g.stato?' selected':''}>${EMOJI[x]} ${x}</option>`).join('')}</select>`:''}</div>`).join('')||'<div class="riga">Nessuna segnalazione.</div>';
+  tutte('[data-foto]').forEach(b=>b.onclick=()=>conTasto(b,async()=>{const f=await chiama('foto',{id:b.dataset.foto});
+    if(f.errore){alert(f.errore);return}const d=document.createElement('div');d.className='corpo foto';const i=new Image();i.src=f.foto;i.alt='Foto del guasto';d.appendChild(i);b.replaceWith(d)}));
+  tutte('[data-riapri]').forEach(b=>b.onclick=()=>conTasto(b,async()=>{const x=await chiama('riapri',{id:b.dataset.riapri});
+    if(x.errore){alert(x.errore);return}await storico()}));
+  tutte('[data-stato]').forEach(m=>m.onchange=async()=>{m.disabled=true;await chiama('stato',{id:m.dataset.stato,stato:m.value});storico()});
+}
+$('#guasto').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelector('button'),async()=>{
+  const foto=f.elements.foto.files[0];
+  const g={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,10),luogo:f.elements.luogo.value,tipo:f.elements.tipo.value,testo:f.elements.testo.value,foto:foto?await riduci(foto):''};
+  let r;try{r=await chiama('segnala',g)}
+  catch(e){await arch('coda','readwrite',s=>s.put(g,g.uid));
+    if(!(await arch('coda','readonly',s=>s.get(g.uid))))throw e;
+    f.reset();$('#esito').textContent='Sei senza connessione: la segnalazione è salvata e partirà da sola.';await storico();return}
+  if(r.errore){$('#esito').textContent=r.errore;return}
+  f.reset();$('#esito').textContent='Segnalazione inviata ✓';await storico();})};
+
+// admin
+const giorno=d=>new Date(d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+// promemoria nel gruppo
+const GIORNI=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
+const quando=p=>(p.tipo==='settimana'?`ogni ${GIORNI[p.giorno-1]}`:`${Math.abs(p.giorno)} giorni ${p.giorno<0?'prima':'dopo'} ${p.tipo==='arrivo'?'dell’arrivo':'del conferimento'}`)+` alle ${p.ora}`;
+async function promemoria(){
+  const r=await chiama('datiPromemoria');if(r.errore)return;
+  $('#promacceso').textContent=r.attivo?'Ferma la pubblicazione automatica':'Avvia la pubblicazione automatica';
+  $('#promacceso').dataset.acceso=r.attivo?'1':'';
+  $('#promstato').textContent=r.attivo?'Pubblicazione automatica accesa.':'Pubblicazione automatica spenta: nel gruppo non esce nulla.';
+  $('#promemoria').innerHTML=r.elenco.map(p=>`<div class="riga"><b>${esc(p.titolo)}</b><small>${esc(quando(p))} · cancellato ${+p.cancella_dopo?`dopo ${p.cancella_dopo} giorni`:'lo stesso giorno'} alle ${esc(p.cancella_ora)}${p.attivo==='si'?'':' · non attivo'}</small><button class="togli" data-prom="${esc(p.id)}">Modifica</button> <button class="togli" data-via="${esc(p.id)}">Elimina</button></div>`).join('');
+  tutte('[data-prom]').forEach(b=>b.onclick=()=>apriPromemoria(r.elenco.find(p=>p.id===b.dataset.prom)));
+  tutte('[data-via]').forEach(b=>b.onclick=()=>conferma(b)&&conTasto(b,async()=>{await chiama('togliPromemoria',{id:b.dataset.via});await promemoria()}));
+}
+function apriPromemoria(p){
+  const f=$('#fprom');f.reset();f.hidden=false;
+  for(const k of ['id','titolo','testo','tipo','giorno','ora','cancella_dopo','cancella_ora','attivo'])f.elements[k].value=p?p[k]:({tipo:'settimana',attivo:'si',cancella_dopo:0,id:''}[k]??'');
+  f.scrollIntoView();
+}
+$('#promnuovo').onclick=()=>apriPromemoria();
+$('#fprom').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelector('button'),async()=>{
+  const r=await chiama('salvaPromemoria',{voce:Object.fromEntries(new FormData(f))});if(r.errore){alert(r.errore);return}
+  f.hidden=true;await promemoria()})};
+$('#promacceso').onclick=e=>{const b=e.target;conferma(b)&&conTasto(b,async()=>{await chiama('accendiPromemoria',{attivo:!b.dataset.acceso});await promemoria()})
+  .then(()=>promemoria())};
+
+async function datiAdmin(){
+  const r=await chiama('datiAdmin');if(r.errore)return;
+  promemoria().catch(()=>{});
+  $('#calendario').innerHTML=r.classi.map(c=>`<tr class="${c.conferimento<r.oggi?'scaduto':''}"><td>${esc(c.numero)}ᵃ</td><td>${giorno(c.arrivo)} – ${giorno(c.conferimento)}<br><button data-classe="${esc(c.numero)}">Elimina</button></td></tr>`).join('');
+  $('#studenti').innerHTML=r.studenti.map(x=>`<div class="riga"><b>${esc(x.cognome)} ${esc(x.nome)}</b><small>${esc(x.email)}</small><select data-assegna="${esc(x.email)}" aria-label="Congregazione di ${esc(x.nome)}">${[...new Set(['','Curinga','Francavilla Angitola',x.congregazione||''])].map(v=>`<option value="${esc(v)}"${v===(x.congregazione||'')?' selected':''}>${esc(v||'Congregazione non inserita')}</option>`).join('')}</select><button class="togli" data-email="${esc(x.email)}">Elimina</button></div>`).join('')||'<div class="riga">Nessuno studente in elenco.</div>';
+  $('#fwifi').elements.wifi.value=r.wifi;$('#link').textContent=r.link;
+  tutte('[data-classe]').forEach(b=>b.onclick=()=>conferma(b)&&conTasto(b,async()=>{await chiama('togliClasse',{numero:b.dataset.classe});await aggiornaAdmin()}));
+  tutte('[data-email]').forEach(b=>b.onclick=()=>conferma(b)&&conTasto(b,async()=>{await chiama('togliStudente',{email:b.dataset.email});await aggiornaAdmin()}));
+}
+async function aggiornaAdmin(){await carica();await datiAdmin()}
+function invio(id,azione,poi){$(id).onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelector('button'),async()=>{
+  const r=await chiama(azione,Object.fromEntries(new FormData(f)));if(r.errore){alert(r.errore);return}poi(f,r);await aggiornaAdmin()})}}
+invio('#classe','salvaClasse',f=>f.reset());
+$('#studenti').onchange=async e=>{const m=e.target;if(!m.dataset.assegna)return;m.disabled=true;
+  try{const x=await chiama('assegna',{email:m.dataset.assegna,congregazione:m.value});$('#addesito').textContent=x.errore||'Assegnazione salvata ✓';await carica()}
+  catch(err){alert('Non salvata: controlla la connessione e riprova.')}
+  m.disabled=false};
+invio('#aggiungi','aggiungiStudenti',(f,r)=>{f.elements.righe.value=r.scartate.join('\n');$('#addesito').textContent=`Aggiunti: ${r.aggiunti}`+(r.scartate.length?`. Scartate ${r.scartate.length} righe (mancano dati o email @jwpub.org).`:'')});
+invio('#fwifi','salvaWifi',()=>alert('Password salvata ✓'));
+$('#rigenera').onclick=e=>conferma(e.target)&&conTasto(e.target,async()=>{await chiama('nuovoLink');await datiAdmin()});
+$('#chiudi').onclick=e=>conferma(e.target)&&conTasto(e.target,async()=>{await chiama('chiudiScuola');await aggiornaAdmin();alert('Scuola chiusa ✓')});
+async function copia(t,testo){try{await navigator.clipboard.writeText(testo);const p=t.textContent;t.textContent='Copiato ✓';setTimeout(()=>t.textContent=p,2000)}catch(e){prompt('Copia da qui:',testo)}}
+$('#copialink').onclick=e=>copia(e.target,$('#link').textContent);
+$('#copia').onclick=e=>copia(e.target,DATI.wifi);
+$('#pw').onsubmit=e=>{e.preventDefault();const f=e.target;conTasto(f.querySelector('button'),async()=>{
+  const r=await chiama('entraAdmin',{password:f.elements.password.value});
+  if(r.errore){$('#pwesito').textContent=r.errore;return}
+  mem.admin=r.admin;ricorda();f.reset();$('#pwesito').textContent='';await carica();location.replace('#admin');mostra();})};
+$('#chiave').onclick=()=>{location.hash='admin';mostra()};
+$('#esci').onclick=async()=>{delete mem.admin;ricorda();await dimentica();ultima='';location.hash='';await carica()};
+$('#mostrainterni').onclick=()=>sblocca('contatti');
+$('#cerca').oninput=e=>filtra(e.target.value);
+tutte('[data-v]').forEach(b=>b.onclick=()=>location.hash=b.dataset.v);
+$('#indietro').onclick=()=>location.hash='home';
+addEventListener('hashchange',mostra);
+// foto ingrandibili: due dita, trascinamento, rotella, tasti + − 0 Esc
+(()=>{
+  const box=$('#lente'), img=new Image(), dita=new Map();
+  img.alt='';img.draggable=false;box.prepend(img);
+  let z=1,x=0,y=0;
+  const applica=()=>{const mx=box.clientWidth*(z-1)/2, my=box.clientHeight*(z-1)/2;
+    x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));img.style.transform=`translate(${x}px,${y}px) scale(${z})`};
+  // ingrandisce tenendo fermo il punto (cx,cy)
+  const zoom=(nuovo,cx=box.clientWidth/2,cy=box.clientHeight/2)=>{nuovo=Math.max(1,Math.min(6,nuovo));
+    const px=cx-box.clientWidth/2, py=cy-box.clientHeight/2, k=nuovo/z;x=px-(px-x)*k;y=py-(py-y)*k;z=nuovo;applica()};
+  const azioni={piu:()=>zoom(z*1.5),meno:()=>zoom(z/1.5),tutto:()=>zoom(1),chiudi:()=>{box.hidden=true;dita.clear()}};
+  document.addEventListener('click',e=>{const f=e.target.closest('.corpo img');if(!f)return;img.src=f.src;box.hidden=false;z=1;x=y=0;applica()});
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>azioni[b.dataset.z]());
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;box.setPointerCapture(e.pointerId);dita.set(e.pointerId,[e.clientX,e.clientY])});
+  box.addEventListener('pointermove',e=>{const p=dita.get(e.pointerId);if(!p)return;
+    const altro=[...dita].find(([id])=>id!==e.pointerId), ora=[e.clientX,e.clientY];
+    if(!altro){x+=ora[0]-p[0];y+=ora[1]-p[1];applica()}
+    else{const q=altro[1], prima=Math.hypot(p[0]-q[0],p[1]-q[1]), dopo=Math.hypot(ora[0]-q[0],ora[1]-q[1]);
+      x+=(ora[0]-p[0])/2;y+=(ora[1]-p[1])/2;zoom(z*dopo/(prima||dopo),(ora[0]+q[0])/2,(ora[1]+q[1])/2)}
+    dita.set(e.pointerId,ora)});
+  for(const t of ['pointerup','pointercancel'])box.addEventListener(t,e=>dita.delete(e.pointerId));
+  box.addEventListener('wheel',e=>{e.preventDefault();zoom(z*Math.exp(-e.deltaY/300),e.clientX,e.clientY)},{passive:false});
+  box.addEventListener('dblclick',e=>{if(!e.target.closest('button'))zoom(z>1?1:2.5,e.clientX,e.clientY)});
+  addEventListener('keydown',e=>{if(box.hidden)return;const a={'+':'piu','=':'piu','-':'meno','0':'tutto','Escape':'chiudi'}[e.key];if(a){e.preventDefault();azioni[a]()}});
+  addEventListener('hashchange',azioni.chiudi);
+})();
+(async()=>{
+  if(PARAM.admin)location.hash='admin';
+  const copia=leggi(COPIA,null);
+  if(copia){ultima=JSON.stringify(copia);disegna(copia);mostra();aggiorna();return}
   try{
-    if(ev.data.tipo==='ske-hub?')ev.source.postMessage({tipo:'ske-hub-dati',dati:JSON.parse(localStorage.getItem(chiave)||'{}')},ev.origin);
-    else if(ev.data.tipo==='ske-hub-salva')localStorage.setItem(chiave,JSON.stringify(ev.data.dati||{}));
-  }catch(e){}
-});
-document.getElementById('quadro').appendChild(f);
+    // il link fisso dell'admin mostra la password anche senza il link della scuola
+    if(!await carica()){if(PARAM.admin){$('#attesa').hidden=true;tutte('section').forEach(s=>s.hidden=s.dataset.p!=='accesso')}return}
+    mostra();spedisci();scarica();
+  }catch(e){$('#attesa').textContent='La prima volta serve la connessione a internet: controllala e riapri l’app.'}
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
