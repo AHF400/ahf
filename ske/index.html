@@ -273,6 +273,9 @@ function disegna(r){
   const aperte=tutte('.scheda[open]').map(d=>d.id);
   $('#scuola').textContent=r.classe?`${r.classe.numero}ᵃ SKE · ${r.classe.arrivo} – ${r.classe.conferimento}`:'Francavilla Angitola';
   $('#chi').textContent=r.studente?r.studente.nome:'';
+  if(r.orari){const s=$('section[data-p=adunanze]'),l=s.querySelectorAll('.lista');
+    ['curinga','francavilla'].forEach((k,i)=>l[i+1].innerHTML=r.orari[k].map(x=>`<div class="riga">${esc(x)}</div>`).join(''));
+    s.querySelector('.bozza').textContent=`Orari verificati su jw.org il ${giorno(r.orari.verificati)}.`}
   tutte('.tile[data-v=wifi],.tile[data-v=guasti]').forEach(t=>t.classList.toggle('chiusa',!dentro()));
   if(r.studente)$('#assegnazione').textContent=r.studente.congregazione||'Non ancora disponibile';
   else{$('#assegnazione').innerHTML='<button type="button">Registrati per vederla</button>';
